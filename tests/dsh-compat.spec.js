@@ -48,7 +48,10 @@ async function startHost(config = {}, entryId = 'mineru-renamed') {
   const entries = [
     { id: 'system-prompt', name: '@deepseek-ai/dsh-system-prompt', config: {} },
     { id: 'tools', name: '@deepseek-ai/dsh-tools', config: {} },
+    { id: 'native-tool-executor', name: '@deepseek-ai/dsh-tool-executor-native', config: {} },
     { id: 'skills', name: '@deepseek-ai/dsh-skill', config: {} },
+    { id: 'sessions', name: '@deepseek-ai/dsh-session', config: {} },
+    { id: 'session-projections', name: '@deepseek-ai/dsh-session-projection', config: {} },
     { id: 'agents', name: '@deepseek-ai/dsh-agent', config: {} },
     { id: 'config-editor', name: '@deepseek-ai/dsh-config-editor', config: {} },
     { id: 'settings', name: '@deepseek-ai/dsh-settings', config: {} },
@@ -89,9 +92,11 @@ function scopedAgent(ctx, cwd) {
   return { agent, scope };
 }
 
-describe('DSH 0.2.0-rc.2 compatibility', () => {
+describe('DSH 0.2.2-rc.5 compatibility', () => {
   it('passes the actual compatibility gate without exemptions and retains the legacy range', () => {
     expect(evaluatePluginCompatibility(manifest, {}, '0.2.0-rc.2')).toBeUndefined();
+    expect(evaluatePluginCompatibility(manifest, {}, '0.2.2-rc.5')).toBeUndefined();
+    expect(evaluatePluginCompatibility(manifest, {}, '0.2.3-alpha.3')).toBeUndefined();
     expect(evaluatePluginCompatibility(manifest, {}, '0.1.5-rc.3')).toBeUndefined();
     expect(evaluatePluginCompatibility(manifest, {}, '0.3.0-rc.1')).toBeDefined();
   });
@@ -101,9 +106,11 @@ describe('DSH 0.2.0-rc.2 compatibility', () => {
     expect((await ctx.skills.list()).map((skill) => skill.name)).toContain('mineru-tools');
     expect(ctx.tools.schemas().map((tool) => tool.name)).toEqual(['mineru_activate']);
     const { agent, scope } = scopedAgent(entry.fiber.ctx, dir);
-    const result = await ctx.tools.execute({
-      callId: 'activate', name: 'mineru_activate', arguments: {}, agent, signal: new AbortController().signal,
+    const batch = await ctx.tools.execute({
+      calls: [{ id: 'activate', name: 'mineru_activate', arguments: '{}' }],
+      agent, signal: new AbortController().signal,
     });
+    const result = batch.results[0].result;
     expect(result.isError, JSON.stringify(result)).toBe(false);
     expect(result.value.tools).toEqual(['mineru_parse', 'mineru_batch_parse', 'mineru_task']);
     expect(ctx.tools.schemas(agent).map((tool) => tool.name)).toEqual(result.value.tools);
@@ -124,7 +131,7 @@ describe('DSH 0.2.0-rc.2 compatibility', () => {
     const changed = await request('/config');
     expect(changed.body.value.mode).toBe('agent');
     expect(changed.body.facts.mode).toBe('agent');
-    expect(entry.fiber.config.mode.get()).toBe('agent');
+    expect(entry.fiber.effectiveConfig.mode.get()).toBe('agent');
     expect(await readFile(join(dir, 'cordis.patch.yml'), 'utf8')).toContain('language: en');
     const stale = await request('/config', { patch: { language: 'ch' }, expectedRevision: revision });
     expect(stale.status).toBe(409);
@@ -187,10 +194,11 @@ describe('DSH 0.2.0-rc.2 compatibility', () => {
     const cloud = makeFakeCloud({ totalPages: 2, pollUntilDone: 1 });
     vi.stubGlobal('fetch', cloud.fetch);
     const { agent, scope } = scopedAgent(entry.fiber.ctx, dir);
-    const result = await ctx.tools.execute({
-      callId: 'parse', name: 'mineru_parse', arguments: { source: 'sample.pdf', anchor: true },
+    const batch = await ctx.tools.execute({
+      calls: [{ id: 'parse', name: 'mineru_parse', arguments: JSON.stringify({ source: 'sample.pdf', anchor: true }) }],
       agent, signal: new AbortController().signal,
     });
+    const result = batch.results[0].result;
     expect(result.isError, JSON.stringify(result)).toBe(false);
     expect(result.value.state).toBe('done');
     expect(result.value.api).toBe('precision');

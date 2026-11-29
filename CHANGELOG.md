@@ -2,6 +2,12 @@
 
 All notable changes to **dsh-mineru** are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/), and versioning follows [Semantic Versioning](https://semver.org/lang/zh-CN/). 版本号唯一来源是 `package.json`。
 
+## [0.1.20] - 2026-11-29
+
+### Fixed
+
+- The six `@deepseek-ai/dsh-*` peer ranges silently rejected every 0.2 prerelease after `0.2.0-rc.x` (`0.2.1-rc.*`, `0.2.2-rc.*`, `0.2.3-alpha.*`) even though the plugin runs on them unchanged. node-semver only admits a prerelease when the range contains a comparator with the exact same `[major, minor, patch]` tuple, so the single `^0.2.0-rc.1` term could never reach later tuples. The peers now enumerate each shipped tuple (`^0.2.0-rc.1 || ^0.2.1-rc.1 || ^0.2.2-rc.1 || ^0.2.3-alpha.0`), covering every published 0.2 prerelease and the whole 0.2 stable line while keeping 0.3 excluded.
+
 ## [0.1.19] - 2026-11-29
 
 ### Fixed

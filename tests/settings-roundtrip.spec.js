@@ -1,5 +1,5 @@
 /**
- * Regression coverage for issue #22: the REAL DSH 0.2.0-rc.2 settings service
+ * Regression coverage for issue #22: the REAL DSH 0.2.2-rc.5 settings service
  * must round-trip list fields (extraFormats) exactly through the plugin's
  * /plugin/mineru/config routes, using the same full-state patch the settings
  * card sends, and consecutive reads must be byte-identical (the baseline the
@@ -45,6 +45,8 @@ async function startHost() {
     { id: 'system-prompt', name: '@deepseek-ai/dsh-system-prompt', config: {} },
     { id: 'tools', name: '@deepseek-ai/dsh-tools', config: {} },
     { id: 'skills', name: '@deepseek-ai/dsh-skill', config: {} },
+    { id: 'sessions', name: '@deepseek-ai/dsh-session', config: {} },
+    { id: 'session-projections', name: '@deepseek-ai/dsh-session-projection', config: {} },
     { id: 'agents', name: '@deepseek-ai/dsh-agent', config: {} },
     { id: 'config-editor', name: '@deepseek-ai/dsh-config-editor', config: {} },
     { id: 'settings', name: '@deepseek-ai/dsh-settings', config: {} },
