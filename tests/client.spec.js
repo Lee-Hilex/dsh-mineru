@@ -80,6 +80,6 @@ describe('browser bundle contract', () => {
     }
     expect(harness.dictionaries.size).toBe(0);
     expect(harness.disconnect).toHaveBeenCalledTimes(1);
-    expect(harness.document.removeEventListener).toHaveBeenCalledTimes(5);
+    expect(harness.document.removeEventListener).toHaveBeenCalledTimes(0);
   });
 });

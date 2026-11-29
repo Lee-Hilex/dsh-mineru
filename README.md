@@ -1,7 +1,7 @@
 # dsh-mineru
 
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![version](https://img.shields.io/badge/version-0.1.20-blue)](https://github.com/Lee-Hilex/dsh-mineru/releases)
+[![version](https://img.shields.io/badge/version-0.1.21-blue)](https://github.com/Lee-Hilex/dsh-mineru/releases)
 [![dsh](https://img.shields.io/badge/DeepSeek%20Harness-0.2.2--rc.5-4d6bfe)](https://github.com/deepseek-ai/deepseek-harness)
 [![MinerU](https://img.shields.io/badge/MinerU-API-4d6bfe)](https://mineru.net/apiManage/docs)
 
@@ -48,7 +48,6 @@ Typical use cases:
 - **DSH 0.2.2-rc.5 compatibility** — tested with the real Loader, settings service and tool runtime; the peer ranges cover every 0.2 prerelease from `0.2.0-rc.x` through `0.2.3-alpha.x` and the whole 0.2 stable line, while the `0.1.5-rc.x` range and legacy settings path are retained;
 - **Dual API modes, auto-selected** — chooses Precision or Agent parsing based on whether a token is configured; can be overridden per call;
 - **Progressive tool exposure** — only the tiny `mineru_activate` bootstrap is visible until the agent activates the full toolset, saving context;
-- **Drag-and-drop uploads** — drop a file into the chat; its path lands in the composer draft so text-only models can process documents;
 - **Auto-chunked batch parsing** — submit hundreds of files/URLs at once; batching respects official limits automatically;
 - **Rate-limit aware** — built-in token buckets, daily caps, 429 backoff, and actionable messages for every error code;
 - **Artifact-backed results** — parsed output lands in the workspace as files with signed preview links in the Web UI.
@@ -57,7 +56,7 @@ Typical use cases:
 
 ### Step 1: Install
 
-> **Note**: Requires DeepSeek Harness `0.2.0-rc.1` or newer on the `0.2` line (prereleases through `0.2.3-alpha.x` and every `0.2.x` stable release are covered), or a compatible `0.1.5-rc.x` installation, with the `dsh` CLI available. Use plugin `0.1.20` for hosts beyond `0.2.0-rc.2`: older plugin builds only declare the `0.2.0` prerelease tuple, so `0.2.1-rc` and later need `0.1.20` or later to pass the runtime gate. If npm still serves an older build, install a source-built tarball below.
+> **Note**: Requires DeepSeek Harness `0.2.0-rc.1` or newer on the `0.2` line (prereleases through `0.2.3-alpha.x` and every `0.2.x` stable release are covered), or a compatible `0.1.5-rc.x` installation, with the `dsh` CLI available. Use plugin `0.1.21` for hosts beyond `0.2.0-rc.2`: older plugin builds only declare the `0.2.0` prerelease tuple, so `0.2.1-rc` and later need `0.1.21` or later to pass the runtime gate. If npm still serves an older build, install a source-built tarball below.
 
 **From npm (recommended)**
 
@@ -79,7 +78,7 @@ dsh plugin --profile web add ./dsh-mineru-<version>.tgz
 
 Run `npm pack` again and re-install after changing the source. Local installs must use the tarball (`pnpm link:` installs resolve `@deepseek-ai` peers outside the profile).
 
-For the desktop profile, use `dsh plugin --profile desktop add ./dsh-mineru-0.1.20.tgz`. Compatible package metadata passes the runtime gate without an `allow-version` exemption. `npm run test:compat` runs only the real-runtime compatibility checks; MinerU responses are simulated, so the tests upload no documents and consume no API quota.
+For the desktop profile, use `dsh plugin --profile desktop add ./dsh-mineru-0.1.21.tgz`. Compatible package metadata passes the runtime gate without an `allow-version` exemption. `npm run test:compat` runs only the real-runtime compatibility checks; MinerU responses are simulated, so the tests upload no documents and consume no API quota.
 
 ### Step 2: Verify the install
 
@@ -108,10 +107,10 @@ The token is resolved once per operation — **rotations take effect on the very
 
 ### Step 4: Use it
 
-**Web UI** (drag-and-drop friendly):
+**Web UI** (recommended):
 
-1. **Drag** a PDF/Word/image into the chat — the file is saved to the session workspace and its path is filled into the composer draft (never auto-sent);
-2. Add your request, e.g. "Parse this PDF to Markdown and summarize the key points";
+1. Click the attachment button in the composer and pick PDF/Word/image files (multiple selection supported); the files enter the current session;
+2. State your request, e.g. "Parse this PDF to Markdown and summarize the key points";
 3. Send. The agent activates the toolset and calls `mineru_parse`; results come back as files you can preview.
 
 **URL parsing**: just tell the agent "parse this document: https://example.com/paper.pdf".
@@ -386,7 +385,6 @@ The token is resolved once per operation — **a rotation applies to the very ne
 
 ## Usage tips
 
-- **Drag-and-drop**: drop a file into the chat — it is saved to the session workspace and its **path is filled into the composer draft (never auto-sent)**; add your request and send. This bypasses the native image-attachment channel that text-only models reject;
 - **URL caveat**: MinerU fetches the URL server-side — **it cannot reach blocked sites** (github.com, AWS, etc.). Download such documents locally first and pass a path;
 - **Page ranges**: Precision uses `pageRanges` (`"2,4-6"`; `"2--2"` = 2nd from last); Agent uses `pageRange` (`"1-10"`). A workspace PDF that would exceed 200 pages per request is split automatically;
 - **Long documents**: in Precision mode a workspace PDF over 200 pages is split automatically — no manual `pageRanges` juggling; you can still pass `pageRanges` to parse only a part. The `vlm` model handles formulas and complex layouts best;
@@ -467,9 +465,6 @@ Look up `cdn-mineru.openxlab.org.cn` on that machine. Some campus and ISP resolv
 
 **Q: My parse timed out — is the file lost?**
 No. The task keeps running on MinerU's servers; use `mineru_task` (`taskId` + `api`) anytime to query progress and collect the result without resubmitting.
-
-**Q: Why didn't the parse start after I dropped a file?**
-Drag-and-drop only fills the path into the composer draft (to avoid accidental sends). Add your request and press send; the agent then starts parsing.
 
 **Q: A0202 / A0211 errors?**
 The token is invalid or expired. Re-enter it in Settings → Plugins → MinerU 解析 (a blank save keeps the old value).

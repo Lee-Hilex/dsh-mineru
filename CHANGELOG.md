@@ -2,6 +2,12 @@
 
 All notable changes to **dsh-mineru** are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/), and versioning follows [Semantic Versioning](https://semver.org/lang/zh-CN/). 版本号唯一来源是 `package.json`。
 
+## [0.1.21] - 2026-11-29
+
+### Removed
+
+- The drag-and-drop/paste intake bridge (the browser `installFileDropBridge` together with the host `POST /plugin/mineru/upload` route and its octet-stream upload handler). The bridge intercepted dropped/pasted files, streamed them into the session workspace and wrote their paths into the composer draft — a workaround from when chat attachments carried images only, and it could not take multiple documents in one drop. The host now accepts documents and images through the native attachment channel, so the bridge duplicated native functionality and got in the way. File drops and pastes now follow the host's default behavior. The browser bundle's injected services shrink to `slots` and `locale`, and the host plugin no longer injects `agents`.
+
 ## [0.1.20] - 2026-11-29
 
 ### Fixed

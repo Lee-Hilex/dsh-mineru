@@ -1,7 +1,7 @@
 # dsh-mineru
 
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![version](https://img.shields.io/badge/version-0.1.20-blue)](https://github.com/Lee-Hilex/dsh-mineru/releases)
+[![version](https://img.shields.io/badge/version-0.1.21-blue)](https://github.com/Lee-Hilex/dsh-mineru/releases)
 [![dsh](https://img.shields.io/badge/DeepSeek%20Harness-0.2.2--rc.5-4d6bfe)](https://github.com/deepseek-ai/deepseek-harness)
 [![MinerU](https://img.shields.io/badge/MinerU-API-4d6bfe)](https://mineru.net/apiManage/docs)
 
@@ -48,7 +48,6 @@ dsh-mineru 把 [MinerU](https://mineru.net)（OpenDataLab 出品的高精度文�
 - **适配 DSH 0.2.2-rc.5** — 使用真实 Loader、设置服务和工具运行时验证，peer 范围覆盖 `0.2.0-rc.x` 至 `0.2.3-alpha.x` 全部预发布及整个 0.2 稳定线，同时保留 `0.1.5-rc.x` 范围与旧设置接口；
 - **双 API 自动切换** — 按是否配置 Token 自动选择精准解析或轻量解析，也可手动指定；
 - **渐进式工具曝光** — 平时只挂一个极小的 `mineru_activate` 引导工具，激活后才挂载完整工具集，省上下文；
-- **拖拽上传** — 文件直接拖进聊天窗口，路径自动填入输入框，纯文本模型也能处理文档；
 - **自动分批批量解析** — 一次提交上百个文件/URL，自动按官方限额分批；
 - **限流感知** — 内置令牌桶、每日限额、429 退避重试，错误码全部翻译成可操作提示；
 - **结果落地为 Artifact** — 解析结果写入工作区文件，Web 界面可预览/打开，带签名链接。
@@ -57,7 +56,7 @@ dsh-mineru 把 [MinerU](https://mineru.net)（OpenDataLab 出品的高精度文�
 
 ### 第 1 步：安装
 
-> **Note**: 需要已安装 DeepSeek Harness `0.2.0-rc.1` 或更新（`0.2` 线，已覆盖至 `0.2.3-alpha.x` 及全部 `0.2.x` 稳定版），或兼容的 `0.1.5-rc.x`，且 `dsh` 命令可用。`0.2.0-rc.2` 之后的宿主请使用插件 `0.1.20` 或更高版本：旧版插件只声明了 `0.2.0` 这一个预发布元组，`0.2.1-rc` 起需 `0.1.20+` 才能通过宿主版本检查。若 npm 仍提供旧版本，请按下文从源码打包安装。
+> **Note**: 需要已安装 DeepSeek Harness `0.2.0-rc.1` 或更新（`0.2` 线，已覆盖至 `0.2.3-alpha.x` 及全部 `0.2.x` 稳定版），或兼容的 `0.1.5-rc.x`，且 `dsh` 命令可用。`0.2.0-rc.2` 之后的宿主请使用插件 `0.1.21` 或更高版本：旧版插件只声明了 `0.2.0` 这一个预发布元组，`0.2.1-rc` 起需 `0.1.21+` 才能通过宿主版本检查。若 npm 仍提供旧版本，请按下文从源码打包安装。
 
 **从 npm 安装（推荐）**
 
@@ -79,7 +78,7 @@ dsh plugin --profile web add ./dsh-mineru-<version>.tgz
 
 修改源码后重新 `npm pack` 并重装即可。注意本地安装请用 tgz（`pnpm link:` 安装会使 `@deepseek-ai` 依赖解析脱离 profile）。
 
-桌面端 profile 使用 `dsh plugin --profile desktop add ./dsh-mineru-0.1.20.tgz`。兼容声明可直接通过宿主版本检查，无需 `allow-version` 豁免。`npm run test:compat` 仅运行真实宿主兼容测试；MinerU 响应采用模拟服务，测试不会上传文档或消耗 API 额度。
+桌面端 profile 使用 `dsh plugin --profile desktop add ./dsh-mineru-0.1.21.tgz`。兼容声明可直接通过宿主版本检查，无需 `allow-version` 豁免。`npm run test:compat` 仅运行真实宿主兼容测试；MinerU 响应采用模拟服务，测试不会上传文档或消耗 API 额度。
 
 ### 第 2 步：验证安装
 
@@ -108,10 +107,10 @@ Token 每次调用时实时解析，**轮换后无需重启立即生效**。Toke
 
 ### 第 4 步：开始使用
 
-**Web 界面**（推荐方式，支持拖拽）：
+**Web 界面**（推荐方式）：
 
-1. 把 PDF/Word/图片直接**拖进聊天窗口** —— 文件会自动保存到会话工作区，路径填入输入框（不会自动发送）；
-2. 在输入框补一句需求，比如「把这份 PDF 解析成 Markdown，然后总结一下重点」；
+1. 点击输入框的附件按钮，选择 PDF/Word/图片上传（可一次选多份），文件进入当前会话；
+2. 用自然语言说明需求，比如「把这份 PDF 解析成 Markdown，然后总结一下重点」；
 3. 发送。Agent 会自动激活工具并调用 `mineru_parse`，解析结果以文件形式返回，可点击预览。
 
 **URL 解析**：直接告诉 Agent「解析这个网页/文档：https://example.com/paper.pdf」即可。
@@ -358,7 +357,6 @@ Token 每次操作实时解析——**轮换后下一次调用立即生效，无
 
 ## 使用技巧
 
-- **拖拽上传**：把文件拖进聊天窗口即可——文件自动保存到会话工作区，**路径填入输入框草稿（不自动发送）**，你补一句需求再发送。这绕开了纯文本模型不支持的图片附件通道；
 - **URL 注意**：MinerU 服务端会去抓取该 URL——**无法访问被墙站点**（如 github.com、aws 等）。这类文档请先下载到本地再传路径；
 - **页码范围**：精准解析用 `pageRanges`（`"2,4-6"`，`"2--2"` 表示倒数第 2 页）；Agent 用 `pageRange`（`"1-10"`）。工作区 PDF 单次请求超过 200 页时会自动分片；
 - **长文档**：精准解析模式下工作区 PDF 超过 200 页会自动分片并合并，不必手工分段；也可以传 `pageRanges` 只解析一部分。`vlm` 模型对公式/复杂版面效果最好；
@@ -439,9 +437,6 @@ Token 每次操作实时解析——**轮换后下一次调用立即生效，无
 
 **Q：解析超时了，文件会不会丢？**
 不会。任务在 MinerU 服务端继续执行，用 `mineru_task`（`taskId` + `api`）随时查询进度并收集结果，无需重新提交。
-
-**Q：拖拽文件后为什么没有自动解析？**
-拖拽只把文件路径填入输入框草稿（防误发送），需要你补充需求后手动发送，Agent 才会开始解析。
 
 **Q：报错 A0202 / A0211 怎么办？**
 Token 无效或过期。在「设置 → 插件 → MinerU 解析」重新填写 Token（留空再点保存不会覆盖旧值）。
