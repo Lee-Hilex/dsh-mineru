@@ -2,6 +2,13 @@
 
 All notable changes to **dsh-mineru** are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/), and versioning follows [Semantic Versioning](https://semver.org/lang/zh-CN/). 版本号唯一来源是 `package.json`。
 
+## [0.1.19] - 2026-11-29
+
+### Fixed
+
+- Dropping or pasting a file always reported "please open a session first" even with a chat open. `currentSession()` read a `current` field that does not exist on the host's `SessionListState` (which only carries `ids`, `byId`, `phase`), so the intake path never resolved a session. It now derives the viewed session from the `retainedBy.mainView` retention count, matching how the host's own packages identify the active session.
+- Image drops were hijacked in the capture phase and never reached the native image-attachment channel. The drop filter now excludes `IMAGE_DROP_EXT`, consistent with the existing paste handler, so images keep their native channel while documents still route through the plugin.
+
 ## [0.1.18] - 2026-11-11
 
 ### Fixed
