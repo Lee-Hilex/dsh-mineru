@@ -48,9 +48,10 @@ async function startHost(config = {}, entryId = 'mineru-renamed') {
   const entries = [
     { id: 'system-prompt', name: '@deepseek-ai/dsh-system-prompt', config: {} },
     { id: 'tools', name: '@deepseek-ai/dsh-tools', config: {} },
-    { id: 'native-tool-executor', name: '@deepseek-ai/dsh-tool-executor-native', config: {} },
+    { id: 'native-tool-registry', name: '@deepseek-ai/dsh-tool-registry-native', config: {} },
     { id: 'skills', name: '@deepseek-ai/dsh-skill', config: {} },
-    { id: 'sessions', name: '@deepseek-ai/dsh-session', config: {} },
+    { id: 'sessions', name: '@deepseek-ai/dsh-session-store', config: {} },
+    { id: 'session-data-persisted', name: '@deepseek-ai/dsh-session-data-persisted', config: {} },
     { id: 'session-projections', name: '@deepseek-ai/dsh-session-projection', config: {} },
     { id: 'agents', name: '@deepseek-ai/dsh-agent', config: {} },
     { id: 'config-editor', name: '@deepseek-ai/dsh-config-editor', config: {} },
@@ -67,12 +68,20 @@ async function startHost(config = {}, entryId = 'mineru-renamed') {
   const ctx = await boot('mineru-compat', configPath, patches, async (root) => {
     root.provide('profileContext', {
       name: 'mineru-compat', dir, patchPath, installAnchor, cwd: dir, home,
-      startedBundles: [], overlays: [], telemetryDisabledEnv: '1',
+      startedBundles: [], overlayPaths: [], telemetryDisabledEnv: '1',
     });
     await root.plugin(MemoryCredentials);
   }, new URL('../package.json', import.meta.url).href);
   hosts.push(ctx);
   expect(ctx.tools, 'tools service activated').toBeDefined();
+  // DSH 0.3 routes default to `required`; the shipped Web/Desktop host admits
+  // the browser through the connection plugin. This narrow host has no login
+  // channel, so admit its loopback test requests with a live Peer.
+  ctx.on('webserver/authorize', (_request, policy) => (
+    policy === 'anonymous'
+      ? { kind: 'allow' }
+      : { kind: 'allow', peer: { signal: new AbortController().signal } }
+  ));
   const entry = [...ctx.loader.entries()].find((row) => row.options.id === entryId);
   expect(entry?.fiber?.state, 'MinerU entry activated').toBe(2);
   const base = 'http://127.0.0.1:' + ctx.webServer.port + '/plugin/mineru';
@@ -92,19 +101,22 @@ function scopedAgent(ctx, cwd) {
   return { agent, scope };
 }
 
-describe('DSH 0.2.2-rc.5 compatibility', () => {
-  it('passes the actual compatibility gate without exemptions and retains the legacy range', () => {
+describe('DSH 0.3.0-rc.2 compatibility', () => {
+  it('passes the actual compatibility gate without exemptions across legacy, current and future versions', () => {
+    expect(evaluatePluginCompatibility(manifest, {}, '0.1.5-rc.3')).toBeUndefined();
     expect(evaluatePluginCompatibility(manifest, {}, '0.2.0-rc.2')).toBeUndefined();
     expect(evaluatePluginCompatibility(manifest, {}, '0.2.2-rc.5')).toBeUndefined();
     expect(evaluatePluginCompatibility(manifest, {}, '0.2.3-alpha.3')).toBeUndefined();
-    expect(evaluatePluginCompatibility(manifest, {}, '0.1.5-rc.3')).toBeUndefined();
-    expect(evaluatePluginCompatibility(manifest, {}, '0.3.0-rc.1')).toBeDefined();
+    expect(evaluatePluginCompatibility(manifest, {}, '0.3.0-rc.2')).toBeUndefined();
+    expect(evaluatePluginCompatibility(manifest, {}, '0.4.0-alpha.1')).toBeUndefined();
+    expect(evaluatePluginCompatibility(manifest, {}, '1.0.0')).toBeUndefined();
+    expect(evaluatePluginCompatibility(manifest, {}, '0.1.4')).toBeDefined();
   });
 
   it('activates through the Loader and isolates progressive tools per agent', async () => {
     const { ctx, dir, entry } = await startHost();
     expect((await ctx.skills.list()).map((skill) => skill.name)).toContain('mineru-tools');
-    expect(ctx.tools.schemas().map((tool) => tool.name)).toEqual(['mineru_activate']);
+    expect(ctx.tools.getAll().map((tool) => tool.name)).toEqual(['mineru_activate']);
     const { agent, scope } = scopedAgent(entry.fiber.ctx, dir);
     const batch = await ctx.tools.execute({
       calls: [{ id: 'activate', name: 'mineru_activate', arguments: '{}' }],
@@ -113,10 +125,10 @@ describe('DSH 0.2.2-rc.5 compatibility', () => {
     const result = batch.results[0].result;
     expect(result.isError, JSON.stringify(result)).toBe(false);
     expect(result.value.tools).toEqual(['mineru_parse', 'mineru_batch_parse', 'mineru_task']);
-    expect(ctx.tools.schemas(agent).map((tool) => tool.name)).toEqual(result.value.tools);
-    expect(ctx.tools.schemas().map((tool) => tool.name)).toEqual(['mineru_activate']);
+    expect(ctx.tools.getAll(agent).map((tool) => tool.name)).toEqual(result.value.tools);
+    expect(ctx.tools.getAll().map((tool) => tool.name)).toEqual(['mineru_activate']);
     await scope.dispose();
-    expect(ctx.tools.schemas(agent).map((tool) => tool.name)).toEqual(['mineru_activate']);
+    expect(ctx.tools.getAll(agent).map((tool) => tool.name)).toEqual(['mineru_activate']);
   });
 
   it('persists live settings under the entry id and fences stale writes', async () => {

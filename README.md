@@ -1,8 +1,8 @@
 # dsh-mineru
 
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![version](https://img.shields.io/badge/version-0.1.21-blue)](https://github.com/Lee-Hilex/dsh-mineru/releases)
-[![dsh](https://img.shields.io/badge/DeepSeek%20Harness-0.2.2--rc.5-4d6bfe)](https://github.com/deepseek-ai/deepseek-harness)
+[![version](https://img.shields.io/badge/version-0.1.22-blue)](https://github.com/Lee-Hilex/dsh-mineru/releases)
+[![dsh](https://img.shields.io/badge/DeepSeek%20Harness-0.3.0--rc.2-4d6bfe)](https://github.com/deepseek-ai/deepseek-harness)
 [![MinerU](https://img.shields.io/badge/MinerU-API-4d6bfe)](https://mineru.net/apiManage/docs)
 
 > Repository: <https://github.com/Lee-Hilex/dsh-mineru> · npm: [`dsh-mineru`](https://www.npmjs.com/package/dsh-mineru) · [Changelog](CHANGELOG.md)
@@ -45,7 +45,7 @@ Typical use cases:
 
 ### Highlights
 
-- **DSH 0.2.2-rc.5 compatibility** — tested with the real Loader, settings service and tool runtime; the peer ranges cover every 0.2 prerelease from `0.2.0-rc.x` through `0.2.3-alpha.x` and the whole 0.2 stable line, while the `0.1.5-rc.x` range and legacy settings path are retained;
+- **DSH 0.3.0-rc.2 compatibility, no upper version bound** — tested with the real Loader, settings service and tool runtime; the six `@deepseek-ai/dsh-*` peer ranges declare `>=0.1.5-rc.1`, so admission covers DSH `0.3.0-rc.2`, future 0.3/0.4/1.0 prereleases and stable releases, while the `0.1.5-rc.x` legacy settings path is retained;
 - **Dual API modes, auto-selected** — chooses Precision or Agent parsing based on whether a token is configured; can be overridden per call;
 - **Progressive tool exposure** — only the tiny `mineru_activate` bootstrap is visible until the agent activates the full toolset, saving context;
 - **Auto-chunked batch parsing** — submit hundreds of files/URLs at once; batching respects official limits automatically;
@@ -56,7 +56,7 @@ Typical use cases:
 
 ### Step 1: Install
 
-> **Note**: Requires DeepSeek Harness `0.2.0-rc.1` or newer on the `0.2` line (prereleases through `0.2.3-alpha.x` and every `0.2.x` stable release are covered), or a compatible `0.1.5-rc.x` installation, with the `dsh` CLI available. Use plugin `0.1.21` for hosts beyond `0.2.0-rc.2`: older plugin builds only declare the `0.2.0` prerelease tuple, so `0.2.1-rc` and later need `0.1.21` or later to pass the runtime gate. If npm still serves an older build, install a source-built tarball below.
+> **Note**: Requires DeepSeek Harness `0.1.5-rc.1` or newer with no upper version bound (tested against `0.3.0-rc.2`), with the `dsh` CLI available. Use plugin `0.1.22` or newer for DSH `0.3.0-rc.2` and later: older builds capped their peer ranges at the `0.2` line, so `0.3.0-rc.2` and future lines were refused by the runtime gate. If npm still serves an older build, install a source-built tarball below.
 
 **From npm (recommended)**
 
@@ -71,14 +71,14 @@ dsh plugin --profile headless add dsh-mineru   # Headless profile
 git clone git@github.com:Lee-Hilex/dsh-mineru.git
 cd dsh-mineru
 npm ci             # development: Node.js 24 recommended; no build step
-npm test           # includes real DSH 0.2.2-rc.5 integration tests
+npm test           # includes real DSH 0.3.0-rc.2 integration tests
 npm pack           # produces dsh-mineru-<version>.tgz
 dsh plugin --profile web add ./dsh-mineru-<version>.tgz
 ```
 
 Run `npm pack` again and re-install after changing the source. Local installs must use the tarball (`pnpm link:` installs resolve `@deepseek-ai` peers outside the profile).
 
-For the desktop profile, use `dsh plugin --profile desktop add ./dsh-mineru-0.1.21.tgz`. Compatible package metadata passes the runtime gate without an `allow-version` exemption. `npm run test:compat` runs only the real-runtime compatibility checks; MinerU responses are simulated, so the tests upload no documents and consume no API quota.
+For the desktop profile, use `dsh plugin --profile desktop add ./dsh-mineru-0.1.22.tgz`. Compatible package metadata passes the runtime gate without an `allow-version` exemption. `npm run test:compat` runs only the real-runtime compatibility checks; MinerU responses are simulated, so the tests upload no documents and consume no API quota.
 
 ### Step 2: Verify the install
 
@@ -94,13 +94,13 @@ Expected output (a `# ==` comment line plus your plugin row):
     name: dsh-mineru
 ```
 
-Then restart a running Web profile (`dsh web`) and open **Settings → Plugins → MinerU 解析**.
+Then restart a running Web profile (`dsh web`) and open **Settings → MinerU 解析** (also listed on the Plugins page).
 
 ### Step 3: Configure (optional)
 
 **No token needed to get started** — the plugin automatically falls back to the tokenless Agent API. Add a token to unlock the full feature set (Precision API, batch parsing, HTML, more formats):
 
-- **Web UI**: Settings → Plugins → **MinerU 解析** → paste the token into the write-only field (blank keeps the existing value);
+- **Web UI**: Settings → **MinerU 解析** → paste the token into the write-only field (blank keeps the existing value);
 - **Headless / CLI**: put `MINERU_API_TOKEN: <token>` in `$DSH_HOME/.credentials.yaml`, or export the `MINERU_API_TOKEN` environment variable.
 
 The token is resolved once per operation — **rotations take effect on the very next call without a restart**. Get a token by registering at <https://mineru.net> (API management page).
@@ -394,7 +394,7 @@ The token is resolved once per operation — **a rotation applies to the very ne
 
 ## Web UI
 
-- **Settings → Plugins → MinerU 解析**: write-only token, mode, model, language, table/formula/OCR switches, extra formats, plus a collapsible **Advanced** section (timeouts/polling/rate limits, API base URL, credential reference, artifact root name). Every action shows immediate feedback (busy states and result messages); saves are revision-fenced (409 conflict → reload and retry);
+- **Settings → MinerU 解析**: write-only token, mode, model, language, table/formula/OCR switches, extra formats, plus a collapsible **Advanced** section (timeouts/polling/rate limits, API base URL, credential reference, artifact root name). Every action shows immediate feedback (busy states and result messages); saves are revision-fenced (409 conflict → reload and retry);
 - **Test buttons**: 测试 Token submits the official one-page demo PDF to verify the key (≈ 1 page of quota); 测试 Agent API verifies the tokenless channel (IP rate-limited);
 - **Tool cards**: results of the three parsing tools render as dedicated cards — mode badge, duration, task id, artifact chips (open / preview), bounded preview, per-item batch outcomes.
 
@@ -467,7 +467,7 @@ Look up `cdn-mineru.openxlab.org.cn` on that machine. Some campus and ISP resolv
 No. The task keeps running on MinerU's servers; use `mineru_task` (`taskId` + `api`) anytime to query progress and collect the result without resubmitting.
 
 **Q: A0202 / A0211 errors?**
-The token is invalid or expired. Re-enter it in Settings → Plugins → MinerU 解析 (a blank save keeps the old value).
+The token is invalid or expired. Re-enter it in Settings → MinerU 解析 (a blank save keeps the old value).
 
 **Q: Can I parse HTML pages?**
 Yes, but Precision API only (token required), and the MinerU-HTML model is forced. Note the server cannot reach blocked URLs.

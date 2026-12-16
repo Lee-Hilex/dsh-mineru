@@ -1,8 +1,8 @@
 # dsh-mineru
 
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![version](https://img.shields.io/badge/version-0.1.21-blue)](https://github.com/Lee-Hilex/dsh-mineru/releases)
-[![dsh](https://img.shields.io/badge/DeepSeek%20Harness-0.2.2--rc.5-4d6bfe)](https://github.com/deepseek-ai/deepseek-harness)
+[![version](https://img.shields.io/badge/version-0.1.22-blue)](https://github.com/Lee-Hilex/dsh-mineru/releases)
+[![dsh](https://img.shields.io/badge/DeepSeek%20Harness-0.3.0--rc.2-4d6bfe)](https://github.com/deepseek-ai/deepseek-harness)
 [![MinerU](https://img.shields.io/badge/MinerU-API-4d6bfe)](https://mineru.net/apiManage/docs)
 
 > 仓库: <https://github.com/Lee-Hilex/dsh-mineru> · npm: [`dsh-mineru`](https://www.npmjs.com/package/dsh-mineru) · [更新日志](CHANGELOG.md)
@@ -45,7 +45,7 @@ dsh-mineru 把 [MinerU](https://mineru.net)（OpenDataLab 出品的高精度文�
 
 ### 核心能力
 
-- **适配 DSH 0.2.2-rc.5** — 使用真实 Loader、设置服务和工具运行时验证，peer 范围覆盖 `0.2.0-rc.x` 至 `0.2.3-alpha.x` 全部预发布及整个 0.2 稳定线，同时保留 `0.1.5-rc.x` 范围与旧设置接口；
+- **适配 DSH 0.3.0-rc.2，且版本无上限** — 使用真实 Loader、设置服务和工具运行时验证；6 个 `@deepseek-ai/dsh-*` peer 范围声明为 `>=0.1.5-rc.1`，覆盖当前 `0.3.0-rc.2` 宿主以及后续 0.3/0.4/1.0 的预发布与稳定版，同时保留 `0.1.5-rc.x` 旧设置接口；
 - **双 API 自动切换** — 按是否配置 Token 自动选择精准解析或轻量解析，也可手动指定；
 - **渐进式工具曝光** — 平时只挂一个极小的 `mineru_activate` 引导工具，激活后才挂载完整工具集，省上下文；
 - **自动分批批量解析** — 一次提交上百个文件/URL，自动按官方限额分批；
@@ -56,7 +56,7 @@ dsh-mineru 把 [MinerU](https://mineru.net)（OpenDataLab 出品的高精度文�
 
 ### 第 1 步：安装
 
-> **Note**: 需要已安装 DeepSeek Harness `0.2.0-rc.1` 或更新（`0.2` 线，已覆盖至 `0.2.3-alpha.x` 及全部 `0.2.x` 稳定版），或兼容的 `0.1.5-rc.x`，且 `dsh` 命令可用。`0.2.0-rc.2` 之后的宿主请使用插件 `0.1.21` 或更高版本：旧版插件只声明了 `0.2.0` 这一个预发布元组，`0.2.1-rc` 起需 `0.1.21+` 才能通过宿主版本检查。若 npm 仍提供旧版本，请按下文从源码打包安装。
+> **Note**: 需要已安装 DeepSeek Harness `0.1.5-rc.1` 或更新（无版本上限，已针对 `0.3.0-rc.2` 实测），且 `dsh` 命令可用。DSH `0.3.0-rc.2` 及后续版本请使用插件 `0.1.22` 或更高版本：旧版插件的 peer 上限停在 `0.2` 线，`0.3.0-rc.2` 及未来版本会被宿主版本检查拒绝。若 npm 仍提供旧版本，请按下文从源码打包安装。
 
 **从 npm 安装（推荐）**
 
@@ -71,14 +71,14 @@ dsh plugin --profile headless add dsh-mineru   # 无头（Headless）模式使�
 git clone git@github.com:Lee-Hilex/dsh-mineru.git
 cd dsh-mineru
 npm ci             # 开发测试推荐 Node.js 24；本包无需 build
-npm test           # 包含真实 DSH 0.2.2-rc.5 集成测试
+npm test           # 包含真实 DSH 0.3.0-rc.2 集成测试
 npm pack           # 产出 dsh-mineru-<version>.tgz
 dsh plugin --profile web add ./dsh-mineru-<version>.tgz
 ```
 
 修改源码后重新 `npm pack` 并重装即可。注意本地安装请用 tgz（`pnpm link:` 安装会使 `@deepseek-ai` 依赖解析脱离 profile）。
 
-桌面端 profile 使用 `dsh plugin --profile desktop add ./dsh-mineru-0.1.21.tgz`。兼容声明可直接通过宿主版本检查，无需 `allow-version` 豁免。`npm run test:compat` 仅运行真实宿主兼容测试；MinerU 响应采用模拟服务，测试不会上传文档或消耗 API 额度。
+桌面端 profile 使用 `dsh plugin --profile desktop add ./dsh-mineru-0.1.22.tgz`。兼容声明可直接通过宿主版本检查，无需 `allow-version` 豁免。`npm run test:compat` 仅运行真实宿主兼容测试；MinerU 响应采用模拟服务，测试不会上传文档或消耗 API 额度。
 
 ### 第 2 步：验证安装
 
@@ -94,13 +94,13 @@ dsh --profile web --dump-config | grep -A 2 "id: mineru"
     name: dsh-mineru
 ```
 
-然后重启 Web profile（`dsh web`），在 **设置 → 插件 → MinerU 解析** 中即可看到本插件。
+然后重启 Web profile（`dsh web`），在 **设置 → MinerU 解析** 中即可看到本插件（插件页面也会列出）。
 
 ### 第 3 步：配置（可选）
 
 **不配 Token 也能用**（自动走 Agent 轻量解析）。配 Token 可以解锁完整能力（精准解析 + 批量 + HTML + 更多格式）：
 
-- **Web 界面**：设置 → 插件 → **MinerU 解析** → 在 Token 输入框粘贴 Token（只写不读，留空保留现有值）；
+- **Web 界面**：设置 → **MinerU 解析** → 在 Token 输入框粘贴 Token（只写不读，留空保留现有值）；
 - **Headless / 命令行**：在 `$DSH_HOME/.credentials.yaml` 写入 `MINERU_API_TOKEN: <你的Token>`，或设置环境变量 `MINERU_API_TOKEN`。
 
 Token 每次调用时实时解析，**轮换后无需重启立即生效**。Token 去哪领：<https://mineru.net> 注册后到 API 管理页面获取。
@@ -366,7 +366,7 @@ Token 每次操作实时解析——**轮换后下一次调用立即生效，无
 
 ## Web 界面
 
-- **设置 → 插件 → MinerU 解析**：Token（只写）、模式、模型、语言、表格/公式/OCR 开关、额外导出格式，以及可折叠的**高级设置**（超时/轮询/限速/限额、API 地址、凭据引用名、Artifact 根目录名）。每个操作都有即时反馈（忙碌状态与结果消息）；保存带修订冲突检测（409 冲突 → 重新加载后重试）；
+- **设置 → MinerU 解析**：Token（只写）、模式、模型、语言、表格/公式/OCR 开关、额外导出格式，以及可折叠的**高级设置**（超时/轮询/限速/限额、API 地址、凭据引用名、Artifact 根目录名）。每个操作都有即时反馈（忙碌状态与结果消息）；保存带修订冲突检测（409 冲突 → 重新加载后重试）；
 - **测试按钮**：「测试 Token」提交官方一页示例 PDF 验证密钥（约消耗 1 页额度）；「测试 Agent API」验证免登录通道（受 IP 限频）；
 - **工具卡片**：三个解析工具的结果以专属卡片呈现——模式徽章、耗时、任务 ID、Artifact 列表（点击打开 / 链接预览）、限长预览、逐项批量结果。
 
@@ -439,7 +439,7 @@ Token 每次操作实时解析——**轮换后下一次调用立即生效，无
 不会。任务在 MinerU 服务端继续执行，用 `mineru_task`（`taskId` + `api`）随时查询进度并收集结果，无需重新提交。
 
 **Q：报错 A0202 / A0211 怎么办？**
-Token 无效或过期。在「设置 → 插件 → MinerU 解析」重新填写 Token（留空再点保存不会覆盖旧值）。
+Token 无效或过期。在「设置 → MinerU 解析」重新填写 Token（留空再点保存不会覆盖旧值）。
 
 **Q：HTML 网页能解析吗？**
 能，但仅精准解析 API 支持（需 Token），且自动使用 MinerU-HTML 模型。注意服务端抓不到被墙的 URL。

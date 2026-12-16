@@ -1,5 +1,5 @@
 /**
- * Regression coverage for issue #22: the REAL DSH 0.2.2-rc.5 settings service
+ * Regression coverage for issue #22: the REAL DSH 0.3.0-rc.2 settings service
  * must round-trip list fields (extraFormats) exactly through the plugin's
  * /plugin/mineru/config routes, using the same full-state patch the settings
  * card sends, and consecutive reads must be byte-identical (the baseline the
@@ -45,7 +45,8 @@ async function startHost() {
     { id: 'system-prompt', name: '@deepseek-ai/dsh-system-prompt', config: {} },
     { id: 'tools', name: '@deepseek-ai/dsh-tools', config: {} },
     { id: 'skills', name: '@deepseek-ai/dsh-skill', config: {} },
-    { id: 'sessions', name: '@deepseek-ai/dsh-session', config: {} },
+    { id: 'sessions', name: '@deepseek-ai/dsh-session-store', config: {} },
+    { id: 'session-data-persisted', name: '@deepseek-ai/dsh-session-data-persisted', config: {} },
     { id: 'session-projections', name: '@deepseek-ai/dsh-session-projection', config: {} },
     { id: 'agents', name: '@deepseek-ai/dsh-agent', config: {} },
     { id: 'config-editor', name: '@deepseek-ai/dsh-config-editor', config: {} },
@@ -61,11 +62,16 @@ async function startHost() {
   const ctx = await boot('mineru-settings', configPath, [{ insert: entries }], async (root) => {
     root.provide('profileContext', {
       name: 'mineru-settings', dir, patchPath, installAnchor, cwd: dir, home,
-      startedBundles: [], overlays: [], telemetryDisabledEnv: '1',
+      startedBundles: [], overlayPaths: [], telemetryDisabledEnv: '1',
     });
     await root.plugin(MemoryCredentials);
   }, new URL('../package.json', import.meta.url).href);
   hosts.push(ctx);
+  ctx.on('webserver/authorize', (_request, policy) => (
+    policy === 'anonymous'
+      ? { kind: 'allow' }
+      : { kind: 'allow', peer: { signal: new AbortController().signal } }
+  ));
   const base = 'http://127.0.0.1:' + ctx.webServer.port + '/plugin/mineru';
   const get = async () => fetch(base + '/config').then((r) => r.json());
   const post = async (path, body) => fetch(base + path, {

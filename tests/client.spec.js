@@ -62,10 +62,9 @@ describe('browser bundle contract', () => {
     try {
       expect(harness.register).toHaveBeenCalledTimes(1);
       expect(harness.bind).toHaveBeenCalledWith('dsh-mineru');
-      const settings = harness.slots.find(({ meta }) => meta.name === 'settings.plugins.tab');
-      expect(settings.component().props.children).toBe('Loading MinerU settings…');
-      // A deployment without the Plugins settings section never renders the
-      // tab above, so the panel must also carry its own settings section.
+      // `settings.plugins.tab` was removed from DSH in 0.2.2-rc.3; the panel
+      // lives in the standalone settings section (also surfaced on Plugins).
+      expect(harness.slots.find(({ meta }) => meta.name === 'settings.plugins.tab')).toBeUndefined();
       const section = harness.slots.find(({ meta }) => meta.name === 'settings.section');
       expect(section.meta.id).toBe('mineru');
       expect(section.meta.label()).toBe('MinerU');
