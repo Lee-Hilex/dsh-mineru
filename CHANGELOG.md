@@ -2,6 +2,17 @@
 
 All notable changes to **dsh-mineru** are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/), and versioning follows [Semantic Versioning](https://semver.org/lang/zh-CN/). 版本号唯一来源是 `package.json`。
 
+## [0.1.22] - 2026-12-16
+
+### Changed
+
+- The six `@deepseek-ai/dsh-*` peer ranges no longer have an upper bound: they now declare `>=0.1.5-rc.1`. DSH's compatibility gate matches ranges with `includePrerelease`, so the plugin is admitted on `0.3.0-rc.2` and on future 0.3/0.4/1.0 prereleases and stable releases instead of stopping at the 0.2 line.
+
+### Fixed
+
+- DSH `0.3.0-rc.2` compatibility: removed the `settings.plugins.tab` client registration, a slot DSH removed in `0.2.2-rc.3`. The settings panel continues to use the standalone `settings.section` and `settings.section.icon` slots, which also surface it on the Plugins page.
+- Updated the development and real-runtime tests to DSH `0.3.0-rc.2`: the test host mounts `dsh-tool-registry-native`, `dsh-session-store`, `dsh-session-data-persisted` and `dsh-config-editor`, supplies `profileContext.overlayPaths`, admits loopback HTTP requests through `webserver/authorize`, and reads tools through `ctx.tools.getAll()` instead of the removed `schemas()`. All 152 tests pass, including the real-runtime compatibility and settings round-trip suites.
+
 ## [0.1.21] - 2026-11-29
 
 ### Removed
